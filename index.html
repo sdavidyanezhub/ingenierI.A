@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="icon" href="img/Logo.png" type="image/png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IngenierI.A. - Panel de Bienvenida</title>
+    <style>
+        :root {
+            --bg-principal: #0d1117;
+            --bg-card: #161b22;
+            --neon-blue: #00f0ff;
+            --texto-blanco: #ffffff;
+            --texto-gris: #8b949e;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-principal);
+            color: var(--texto-blanco);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Barra de Navegación Superior */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-card);
+            padding: 15px 30px;
+            border-bottom: 2px solid var(--neon-blue);
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.15);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+
+        .nav-logo img {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 1px solid var(--neon-blue);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: var(--texto-blanco);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(0, 240, 255, 0.1);
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+        }
+
+        /* Contenedor Principal */
+        .main-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .avatar-principal {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px solid var(--neon-blue);
+            box-shadow: 0 0 20px var(--neon-blue);
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0 0 10px 0;
+            letter-spacing: 2px;
+        }
+
+        .highlight {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: var(--texto-gris);
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+
+        .profile-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--neon-blue);
+            padding: 20px;
+            text-align: left;
+            margin-bottom: 35px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .profile-box p {
+            margin: 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .btn-start {
+            background: transparent;
+            color: var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        .btn-start:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 25px var(--neon-blue);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-logo">
+            <img src="img/Logo.png" alt="IngenierI.A. Logo">
+            <span>Ingenier<span class="highlight">I.A.</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="active">Inicio</a>
+            <a href="word.html">Word</a>
+            <a href="excel.html">Excel</a>
+            <a href="powerpoint.html">PowerPoint</a>
+        </div>
+    </nav>
+
+    <main class="main-container">
+        <div class="welcome-card">
+            <img src="img/Logo.png" alt="IngenierI.A. Avatar" class="avatar-principal">
+            <h1>Bienvenido a Ingenier<span class="highlight">I.A.</span></h1>
+            <div class="tagline">"Optimizando de forma estricta su tiempo y productividad analítica."</div>
+            
+            <div class="profile-box">
+                <p><strong>• Identidad:</strong> Motor Avanzado de Gestión Ofimática.</p>
+                <p><strong>• Tonalidad:</strong> Pragmática, seria, ejecutiva y directa.</p>
+                <p><strong>• Trato de Usuario:</strong> Estrictamente formal y corporativo.</p>
+                <p><strong>• Entorno Objetivo:</strong> Corporaciones y entornos empresariales de alta exigencia.</p>
+            </div>
+
+            <button class="btn-start" onclick="location.href='word.html'">Iniciar Simulación</button>
+        </div>
+    </main>
+
+</body>
+</html>

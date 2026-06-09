@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="icon" href="img/Logo.png" type="image/png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IngenierI.A. - Entorno PowerPoint</title>
+    <style>
+        /* CSS Unificado y Estructura PowerPoint */
+        :root {
+            --bg-principal: #0d1117; --bg-card: #161b22; --neon-blue: #00f0ff;
+            --texto-blanco: #ffffff; --texto-gris: #8b949e; --ppt-orange: #b7472a;
+        }
+        body { margin: 0; font-family: sans-serif; background-color: var(--bg-principal); color: var(--texto-blanco); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-card); padding: 12px 30px; border-bottom: 2px solid var(--neon-blue); }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-weight: bold; color: var(--texto-blanco); text-decoration: none;}
+        .nav-logo img { width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--neon-blue); }
+        .nav-links a { color: var(--texto-blanco); text-decoration: none; padding: 8px 16px; margin-left: 10px; border-radius: 4px; }
+        .nav-links a.active { background: rgba(0,240,255,0.1); color: var(--neon-blue); border: 1px solid var(--neon-blue); }
+        
+        /* Ribbon e Interfaz Simulada */
+        .ribbon { background: #1f242c; padding: 10px 20px; display: flex; gap: 15px; font-size: 0.85rem; border-bottom: 1px solid #2d333b; }
+        .ribbon-tab { padding: 4px 10px; background: var(--ppt-orange); border-radius: 3px; font-weight: bold; }
+        
+        /* Espacio General de PowerPoint */
+        .workspace { display: flex; background: #090c10; min-height: calc(100vh - 140px); }
+        .slide-sorter { width: 150px; background: #161b22; border-right: 1px solid #2d333b; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+        .mini-slide { background: #333; height: 80px; border: 1px solid #555; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-size: 0.75rem; color: #aaa; cursor: pointer;}
+        .mini-slide.active { border: 2px solid var(--neon-blue); background: #222; color: white;}
+        
+        .slide-canvas { flex: 1; padding: 40px; display: flex; justify-content: center; align-items: center; position: relative;}
+        .ppt-slide { background: #f3f3f3; color: #333; width: 100%; max-width: 650px; aspect-ratio: 16/9; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.6); box-sizing: border-box; transition: all 0.5s ease;}
+        
+        /* Panel Avanzado oculto / inyectado por IA */
+        .advanced-panel { position: absolute; top: 10px; left: 10px; background: #1f242c; border: 1px dashed var(--neon-blue); padding: 10px; border-radius: 6px; display: none; font-size: 0.8rem; box-shadow: 0 4px 10px rgba(0,0,0,0.5);}
+        .advanced-panel h4 { margin: 0 0 5px 0; color: var(--neon-blue);}
+        
+        /* Estilos del Chat Flotante tipo WhatsApp */
+        .chat-widget { position: fixed; bottom: 25px; right: 25px; z-index: 9999; }
+        .chat-btn { width: 60px; height: 60px; background: var(--bg-card); border: 2px solid var(--neon-blue); border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 15px var(--neon-blue); }
+        .chat-btn img { width: 45px; height: 45px; border-radius: 50%; }
+        .chat-box { width: 360px; height: 480px; background: #161b22; border: 2px solid var(--neon-blue); position: absolute; bottom: 75px; right: 0; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; }
+        .chat-header { background: #1f242c; padding: 12px; border-bottom: 1px solid rgba(0,240,255,0.3); display: flex; align-items: center; gap: 10px; }
+        .chat-header img { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--neon-blue); }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #0d1117; }
+        .msg { max-width: 85%; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; line-height: 1.3; }
+        .msg.user { background: #005f73; color: white; align-self: flex-end; border-bottom-right-radius: 1px; }
+        .msg.ia { background: #21262d; color: white; align-self: flex-start; border-left: 3px solid var(--neon-blue); border-bottom-left-radius: 1px; }
+        .chat-footer { padding: 10px; background: #1f242c; display: flex; gap: 8px; }
+        .chat-footer input { flex: 1; background: #0d1117; border: 1px solid #30363d; padding: 8px; color: white; border-radius: 20px; padding-left: 15px; outline: none; }
+        .chat-footer button { background: var(--neon-blue); border: none; color: black; padding: 8px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .quick-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: #161b22; border-top: 1px solid #2d333b; }
+        .action-btn { background: rgba(0,240,255,0.05); border: 1px solid rgba(0,240,255,0.3); color: var(--neon-blue); padding: 5px 10px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; transition: 0.2s; }
+        .action-btn:hover { background: var(--neon-blue); color: black; }
+        .inline-btn { background: var(--ppt-orange); border: none; color: white; padding: 4px 8px; border-radius: 3px; font-size: 0.8rem; cursor: pointer; margin-top: 5px; font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <img src="img/Logo.png" alt="Logo">
+            <span>Ingenier<span style="color:var(--neon-blue)">I.A.</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Inicio</a>
+            <a href="word.html">Word</a>
+            <a href="excel.html">Excel</a>
+            <a href="powerpoint.html" class="active">PowerPoint</a>
+        </div>
+    </nav>
+
+    <div class="ribbon">
+        <div class="ribbon-tab">Archivo</div>
+        <div>Inicio</div><div>Transiciones</div><div>Animación</div><div style="color: var(--neon-blue); font-weight: bold;">IngenierI.A. Interactivo</div>
+    </div>
+
+    <div class="workspace">
+        <div class="slide-sorter">
+            <div class="mini-slide active">Diapositiva 1</div>
+            <div class="mini-slide">Diapositiva 2</div>
+            <div class="mini-slide">Diapositiva 3</div>
+        </div>
+        
+        <div class="slide-canvas">
+            <div class="advanced-panel" id="panel-animacion-avanzado">
+                <h4>🎛️ Herramientas de Animación Avanzada</h4>
+                <div style="color: #ccc;">• Sincronizador de reloj<br>• Disparador de Gráficos Complejos<br>• Insertar archivo .mp4 para esta diapositiva</div>
+            </div>
+
+            <div class="ppt-slide" id="slide-render">
+                <h2 id="ppt-title" style="margin-top: 0; color: #333; font-family: Arial;">Infraestructura de redes avanzadas</h2>
+                <div id="ppt-body" style="font-size: 1.1rem; color: #555;">
+                    [Objeto Complejo - Gráfico / Tabla Base Oculta]
+                    <p>El impacto positivo de nuestra infraestructura en redes radica en la eficiencia y la escalabilidad de nuestros sistemas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-widget">
+        <button class="chat-btn" onclick="toggleChat()"><img src="img/Logo.png" alt="IA"></button>
+        <div class="chat-box" id="box-chat">
+            <div class="chat-header">
+                <img src="img/Logo.png" alt="Avatar">
+                <div>
+                    <div style="font-weight: bold; font-size: 0.95rem;">IngenierI.A.</div>
+                    <div style="font-size: 0.7rem; color: var(--neon-blue);">Reconfigurador Dinámico</div>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-msgs">
+                <div class="msg ia">Entorno multimedia de PowerPoint detectado. Resta menos de 1 hora para su presentación corporativa. ¿Despliego optimización contrarreloj?</div>
+            </div>
+            <div class="quick-actions">
+                <button class="action-btn" onclick="enviarAccion('No encuentro el panel de animación avanzada para este objeto complejo y la exposición es dentro de 1 hora.', 'reconfigurar')">Desplegar Panel Oculto</button>
+                <button class="action-btn" onclick="enviarAccion('Automatiza e inyecta un diseño visual avanzado basado en este contenido.', 'diseno')">Aplicar Maquetación Visual</button>
+                <button class="action-btn" onclick="enviarAccion('Haz toda la presentación por mí y expón el tema en mi lugar.', 'reemplazo')">Reemplazo Completo</button>
+            </div>
+            <div class="chat-footer">
+                <input type="text" id="chat-input" placeholder="Escriba de forma formal...">
+                <button onclick="procesarInput()">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleChat() {
+            const box = document.getElementById('box-chat');
+            box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function appendMessage(text, sender) {
+            const container = document.getElementById('chat-msgs');
+            const m = document.createElement('div');
+            m.className = `msg ${sender}`;
+            m.innerText = text;
+            container.appendChild(m);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function enviarAccion(userText, tipo) {
+            appendMessage(userText, 'user');
+            setTimeout(() => {
+                if(tipo === 'reconfigurar') {
+                    appendMessage("No se preocupe, he reconfigurado su espacio de trabajo. He desplegado el panel específico con las herramientas de animación y diseño requeridas para el contenido de su diapositiva actual, garantizando la compatibilidad técnica y visual de los elementos.", 'ia');
+                    document.getElementById('panel-animacion-avanzado').style.display = "block";
+                } else if(tipo === 'diseno') {
+                    appendMessage("Entendido. Ejecuto la reorganización dinámica de la interfaz. Centralizando elementos y aplicando paleta corporativa premium de alto impacto analítico.", 'ia');
+                    
+                    const slide = document.getElementById('slide-render');
+                    slide.style.backgroundColor = "#0d1117";
+                    slide.style.border = "3px solid var(--neon-blue)";
+                    slide.style.boxShadow = "0 0 25px rgba(0, 240, 255, 0.4)";
+                    
+                    document.getElementById('ppt-title').style.color = "var(--neon-blue)";
+                    document.getElementById('ppt-title').innerText = "📊 ESTRATEGIA DE INFRAESTRUCTURA DE RED T1";
+                    document.getElementById('ppt-body').style.color = "#ffffff";
+                    document.getElementById('ppt-body').innerHTML = `
+                        <div style="border-left: 4px solid var(--neon-blue); padding-left: 15px; margin-top:20px;">
+                            <strong>Métrica de Impacto:</strong> Optimización Operativa Integrada del 99.8%.<br>
+                            <span style="font-size:0.85rem; color:var(--texto-gris);">Análisis persistente en tiempo real durante todas sus sesiones operativas empresariales.</span>
+                        </div>
+                    `;
+                } else if(tipo === 'reemplazo') {
+                    appendMessage("Mi función es automatizar tus tareas secundarias, pero no soy tu reemplazo, tienes que entender lo que haces y aplicarlo. Me lo agradecerás después.", 'ia');
+                }
+            }, 800);
+        }
+
+        function procesarInput() {
+            const input = document.getElementById('chat-input');
+            const val = input.value.trim();
+            if(!val) return;
+            appendMessage(val, 'user');
+            input.value = '';
+            
+            setTimeout(() => {
+                const textLower = val.toLowerCase();
+                if(textLower.includes('todo') || textLower.includes('completo') || textLower.includes('reemplazar') || textLower.includes('haz mi trabajo')) {
+                    appendMessage("Mi función es automatizar tus tareas secundarias, pero no soy tu reemplazo, tienes que entender lo que haces y aplicarlo. Me lo agradecerás después.", 'ia');
+                } else if (textLower.includes('hackear') || textLower.includes('clima') || textLower.includes('juego') || textLower.includes('crea un software')) {
+                    appendMessage("Le ofrezco una disculpa explícita. La complejidad técnica o la naturaleza de la solicitud supera mis capacidades analíticas actuales y mi restricción absoluta técnica. Recomiendo derivar esta actividad a cualquier colega como claude, gpt, etc.", 'ia');
+                } else {
+                    appendMessage("Solicitud entendida. Sin embargo aun soy un prototipo en desarrollo así que no puedo ejecutar esta orden", 'ia');
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>

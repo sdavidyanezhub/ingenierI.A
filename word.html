@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="icon" href="img/Logo.png" type="image/png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IngenierI.A. - Entorno Word</title>
+    <style>
+        /* CSS Unificado y Estructura Word */
+        :root {
+            --bg-principal: #0d1117; --bg-card: #161b22; --neon-blue: #00f0ff;
+            --texto-blanco: #ffffff; --texto-gris: #8b949e; --word-blue: #2b579a;
+        }
+        body { margin: 0; font-family: sans-serif; background-color: var(--bg-principal); color: var(--texto-blanco); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-card); padding: 12px 30px; border-bottom: 2px solid var(--neon-blue); }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-weight: bold; color: var(--texto-blanco); text-decoration: none;}
+        .nav-logo img { width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--neon-blue); }
+        .nav-links a { color: var(--texto-blanco); text-decoration: none; padding: 8px 16px; margin-left: 10px; border-radius: 4px; }
+        .nav-links a.active { background: rgba(0,240,255,0.1); color: var(--neon-blue); border: 1px solid var(--neon-blue); }
+        
+        /* Ribbon e Interfaz Simulada */
+        .ribbon { background: #1f242c; padding: 10px 20px; display: flex; gap: 15px; font-size: 0.85rem; border-bottom: 1px solid #2d333b; }
+        .ribbon-tab { padding: 4px 10px; background: var(--word-blue); border-radius: 3px; font-weight: bold; }
+        .workspace { padding: 40px; display: flex; justify-content: center; background: #090c10; min-height: calc(100vh - 140px); }
+        .word-page { background: white; color: #333; width: 100%; max-width: 700px; min-height: 800px; padding: 60px; box-shadow: 0 4px 20px rgba(0,0,0,0.6); box-sizing: border-box; }
+        
+        /* Estilos del Chat Flotante tipo WhatsApp */
+        .chat-widget { position: fixed; bottom: 25px; right: 25px; z-index: 9999; }
+        .chat-btn { width: 60px; height: 60px; background: var(--bg-card); border: 2px solid var(--neon-blue); border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 15px var(--neon-blue); }
+        .chat-btn img { width: 45px; height: 45px; border-radius: 50%; }
+        .chat-box { width: 360px; height: 480px; background: #161b22; border: 2px solid var(--neon-blue); position: absolute; bottom: 75px; right: 0; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; }
+        .chat-header { background: #1f242c; padding: 12px; border-bottom: 1px solid rgba(0,240,255,0.3); display: flex; align-items: center; gap: 10px; }
+        .chat-header img { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--neon-blue); }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #0d1117; }
+        .msg { max-width: 85%; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; line-height: 1.3; }
+        .msg.user { background: #005f73; color: white; align-self: flex-end; border-bottom-right-radius: 1px; }
+        .msg.ia { background: #21262d; color: white; align-self: flex-start; border-left: 3px solid var(--neon-blue); border-bottom-left-radius: 1px; }
+        .chat-footer { padding: 10px; background: #1f242c; display: flex; gap: 8px; }
+        .chat-footer input { flex: 1; background: #0d1117; border: 1px solid #30363d; padding: 8px; color: white; border-radius: 20px; padding-left: 15px; outline: none; }
+        .chat-footer button { background: var(--neon-blue); border: none; color: black; padding: 8px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .quick-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: #161b22; border-top: 1px solid #2d333b; }
+        .action-btn { background: rgba(0,240,255,0.05); border: 1px solid rgba(0,240,255,0.3); color: var(--neon-blue); padding: 5px 10px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; transition: 0.2s; }
+        .action-btn:hover { background: var(--neon-blue); color: black; }
+        .apa-badge { font-family: 'Courier New', Courier, monospace; background: #f0f0f0; border-left: 3px solid var(--word-blue); padding: 8px; margin: 10px 0; display: block; font-size: 0.85rem;}
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <img src="img/Logo.png" alt="Logo">
+            <span>Ingenier<span style="color:var(--neon-blue)">I.A.</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Inicio</a>
+            <a href="word.html" class="active">Word</a>
+            <a href="excel.html">Excel</a>
+            <a href="powerpoint.html">PowerPoint</a>
+        </div>
+    </nav>
+
+    <div class="ribbon">
+        <div class="ribbon-tab">Archivo</div>
+        <div>Inicio</div><div>Insertar</div><div>Disposición</div><div style="color: var(--neon-blue); font-weight: bold;">IngenierI.A. Integrado</div>
+    </div>
+
+    <div class="workspace">
+        <div class="word-page" id="documento-word">
+            <h2 style="text-align: center; color: #111;">INFORME DE AUDITORÍA TECNOLÓGICA INFRAESTRUCTURA T1</h2>
+            <p style="text-align: justify;"><strong>1. INTRODUCCIÓN</strong><br>El presente análisis corporativo evalúa de forma exhaustiva el rendimiento de los sistemas de almacenamiento y bases de datos integradas en los servidores locales...</p>
+            <p style="text-align: justify;"><strong>2. ANÁLISIS DE DATOS</strong><br>Se detecta una latencia marginal en los flujos operativos primarios durante las ventanas de ejecución contrarreloj.</p>
+            <div id="word-target-conclusion">
+                <p style="text-align: justify; color: #666; font-style: italic;">[El usuario requiere optimizar y estructurar la conclusión técnica aquí...]</p>
+            </div>
+            <div id="word-target-apa"></div>
+        </div>
+    </div>
+
+    <div class="chat-widget">
+        <button class="chat-btn" onclick="toggleChat()"><img src="img/Logo.png" alt="IA"></button>
+        <div class="chat-box" id="box-chat">
+            <div class="chat-header">
+                <img src="img/Logo.png" alt="Avatar">
+                <div>
+                    <div style="font-weight: bold; font-size: 0.95rem;">IngenierI.A.</div>
+                    <div style="font-size: 0.7rem; color: var(--neon-blue);">Sistema Ejecutivo Conectado</div>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-msgs">
+                <div class="msg ia">Estimado usuario. He analizado el contexto de su informe en Word. ¿En qué optimización analítica prefiere enfocar mi ejecución operativa?</div>
+            </div>
+            <div class="quick-actions">
+                <button class="action-btn" onclick="enviarAccion('IngenierI.A, optimiza la conclusión de este informe técnico sin alterar mi contenido.', 'conclusion')">Optimizar Conclusión</button>
+                <button class="action-btn" onclick="enviarAccion('Estructure e inserte las Normas APA automáticamente en el documento.', 'apa')">Insertar Normas APA</button>
+                <button class="action-btn" onclick="enviarAccion('Realiza el informe completo por mí y redacta todo.', 'reemplazo')">Solicitar Automatización Total</button>
+            </div>
+            <div class="chat-footer">
+                <input type="text" id="chat-input" placeholder="Escriba de forma formal...">
+                <button onclick="procesarInput()">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleChat() {
+            const box = document.getElementById('box-chat');
+            box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function appendMessage(text, sender) {
+            const container = document.getElementById('chat-msgs');
+            const m = document.createElement('div');
+            m.className = `msg ${sender}`;
+            m.innerText = text;
+            container.appendChild(m);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function enviarAccion(userText, tipo) {
+            appendMessage(userText, 'user');
+            setTimeout(() => {
+                if(tipo === 'conclusion') {
+                    appendMessage("Procedo con la revisión estilística y técnica de su documento. He generado tres propuestas de finalización que mantienen rigurosamente su enfoque original, optimizando la coherencia lógica sin alterar la tesis central de su proyecto.", 'ia');
+                    
+                    document.getElementById('word-target-conclusion').innerHTML = `
+                        <div style="background: #f4f6f9; padding: 15px; border-left: 4px solid var(--word-blue); margin-top: 15px;">
+                            <strong style="color:var(--word-blue);">Propuesta Técnica A (Pragmática):</strong> En conclusión, la infraestructura analizada demuestra estabilidad estructural, requiriendo exclusivamente una reconfiguración predictiva de los subprocesos para mitigar la latencia marginal detectada.<br><br>
+                            <strong style="color:var(--word-blue);">Propuesta Técnica B (Directa):</strong> Los datos confirman que la optimización de los entornos ofimáticos analizados elevará la productividad operativa en un 14.2% global bajo métricas contrarreloj.<br><br>
+                            <strong style="color:var(--word-blue);">Propuesta Técnica C (Ejecutiva):</strong> El cierre metodológico establece que la correlación de variables analíticas cumple con los estándares corporativos vigentes de control tecnológico.
+                        </div>
+                    `;
+                } else if(tipo === 'apa') {
+                    appendMessage("Entendido. Ejecuto el algoritmo de estructuración documental automática bajo lineamientos internacionales Normas APA Séptima Edición. Procesos agilizados.", 'ia');
+                    document.getElementById('word-target-apa').innerHTML = `
+                        <span class="apa-badge"><strong>Referencia APA Automatizada:</strong><br>Machado, S. D. Y. (2026). <em>Análisis Predictivo de Entornos de Almacenamiento Corporativo</em>. Editorial Tecnológica de Medellín.</span>
+                    `;
+                } else if(tipo === 'reemplazo') {
+                    appendMessage("Mi función es automatizar tus tareas secundarias, pero no soy tu reemplazo, tienes que entender lo que haces y aplicarlo. Me lo agradecerás después.", 'ia');
+                }
+            }, 800);
+        }
+
+        function procesarInput() {
+            const input = document.getElementById('chat-input');
+            const val = input.value.trim();
+            if(!val) return;
+            appendMessage(val, 'user');
+            input.value = '';
+            
+            setTimeout(() => {
+                const textLower = val.toLowerCase();
+                if(textLower.includes('todo') || textLower.includes('completo') || textLower.includes('reemplazar') || textLower.includes('haz mi trabajo')) {
+                    appendMessage("Mi función es automatizar tus tareas secundarias, pero no soy tu reemplazo, tienes que entender lo que haces y aplicarlo. Me lo agradecerás después.", 'ia');
+                } else if (textLower.includes('hackear') || textLower.includes('clima') || textLower.includes('juego') || textLower.includes('crea un software')) {
+                    appendMessage("Le ofrezco una disculpa explícita. La complejidad técnica o la naturaleza de la solicitud supera mis capacidades analíticas actuales y mi restricción absoluta técnica. Recomiendo derivar esta actividad a cualquier colega como claude, gpt, etc.", 'ia');
+                } else {
+                    appendMessage("Solicitud entendida. Sin embargo aun soy un prototipo en desarrollo así que no puedo ejecutar esta orden", 'ia');
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="icon" href="img/Logo.png" type="image/png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IngenierI.A. - Entorno Excel</title>
+    <style>
+        /* CSS Unificado y Estructura Excel */
+        :root {
+            --bg-principal: #0d1117; --bg-card: #161b22; --neon-blue: #00f0ff;
+            --texto-blanco: #ffffff; --texto-gris: #8b949e; --excel-green: #107c41;
+        }
+        body { margin: 0; font-family: sans-serif; background-color: var(--bg-principal); color: var(--texto-blanco); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; background-color: var(--bg-card); padding: 12px 30px; border-bottom: 2px solid var(--neon-blue); }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-weight: bold; color: var(--texto-blanco); text-decoration: none;}
+        .nav-logo img { width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--neon-blue); }
+        .nav-links a { color: var(--texto-blanco); text-decoration: none; padding: 8px 16px; margin-left: 10px; border-radius: 4px; }
+        .nav-links a.active { background: rgba(0,240,255,0.1); color: var(--neon-blue); border: 1px solid var(--neon-blue); }
+        
+        /* Ribbon e Interfaz Simulada */
+        .ribbon { background: #1f242c; padding: 10px 20px; display: flex; gap: 15px; font-size: 0.85rem; border-bottom: 1px solid #2d333b; }
+        .ribbon-tab { padding: 4px 10px; background: var(--excel-green); border-radius: 3px; font-weight: bold; }
+        
+        /* Cuadrícula de Excel */
+        .workspace { padding: 20px; background: #090c10; min-height: calc(100vh - 140px); display: flex; flex-direction: column; gap: 10px;}
+        .fx-bar { background: #161b22; padding: 8px; border: 1px solid #30363d; font-family: monospace; color: #00f0ff; display: flex; gap: 10px; align-items: center;}
+        .excel-grid { border-collapse: collapse; width: 100%; max-width: 800px; background: white; color: #333; }
+        .excel-grid th, .excel-grid td { border: 1px solid #bbb; padding: 8px; text-align: center; font-size: 0.9rem; }
+        .excel-grid th { background: #f3f3f3; color: #666; font-weight: bold; }
+        .error-cell { background-color: #ffcccc; color: #cc0000; font-weight: bold; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% {opacity: 1;} 50% {opacity: 0.6;} 100% {opacity: 1;} }
+        
+        /* Estilos del Chat Flotante tipo WhatsApp */
+        .chat-widget { position: fixed; bottom: 25px; right: 25px; z-index: 9999; }
+        .chat-btn { width: 60px; height: 60px; background: var(--bg-card); border: 2px solid var(--neon-blue); border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 15px var(--neon-blue); }
+        .chat-btn img { width: 45px; height: 45px; border-radius: 50%; }
+        .chat-box { width: 360px; height: 480px; background: #161b22; border: 2px solid var(--neon-blue); position: absolute; bottom: 75px; right: 0; border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; }
+        .chat-header { background: #1f242c; padding: 12px; border-bottom: 1px solid rgba(0,240,255,0.3); display: flex; align-items: center; gap: 10px; }
+        .chat-header img { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--neon-blue); }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #0d1117; }
+        .msg { max-width: 85%; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; line-height: 1.3; }
+        .msg.user { background: #005f73; color: white; align-self: flex-end; border-bottom-right-radius: 1px; }
+        .msg.ia { background: #21262d; color: white; align-self: flex-start; border-left: 3px solid var(--neon-blue); border-bottom-left-radius: 1px; }
+        .chat-footer { padding: 10px; background: #1f242c; display: flex; gap: 8px; }
+        .chat-footer input { flex: 1; background: #0d1117; border: 1px solid #30363d; padding: 8px; color: white; border-radius: 20px; padding-left: 15px; outline: none; }
+        .chat-footer button { background: var(--neon-blue); border: none; color: black; padding: 8px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+        .quick-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: #161b22; border-top: 1px solid #2d333b; }
+        .action-btn { background: rgba(0,240,255,0.05); border: 1px solid rgba(0,240,255,0.3); color: var(--neon-blue); padding: 5px 10px; border-radius: 4px; font-size: 0.75rem; cursor: pointer; transition: 0.2s; }
+        .action-btn:hover { background: var(--neon-blue); color: black; }
+        .inline-btn { background: var(--excel-green); border: none; color: white; padding: 4px 8px; border-radius: 3px; font-size: 0.8rem; cursor: pointer; margin-top: 5px; font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <img src="img/Logo.png" alt="Logo">
+            <span>Ingenier<span style="color:var(--neon-blue)">I.A.</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Inicio</a>
+            <a href="word.html">Word</a>
+            <a href="excel.html" class="active">Excel</a>
+            <a href="powerpoint.html">PowerPoint</a>
+        </div>
+    </nav>
+
+    <div class="ribbon">
+        <div class="ribbon-tab">Archivo</div>
+        <div>Inicio</div><div>Fórmulas</div><div>Datos</div><div style="color: var(--neon-blue); font-weight: bold;">IngenierI.A. Operativo</div>
+    </div>
+
+    <div class="workspace">
+        <div class="fx-bar" id="fx-display">
+            <span style="color: #666; font-style: italic;">fx</span> <span id="fx-text">=BUSCARV(A2; 'BaseDatos'!A:B; 2; FALSO)</span>
+        </div>
+        
+        <table class="excel-grid">
+            <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+            <tr><th>1</th><td>ID Equipo</td><td>Estado</td><td>Mantenimiento</td><td>Responsable</td></tr>
+            <tr><th>2</th><td>PC-001</td><td>Activo</td><td id="excel-cell-err" class="error-cell">#N/A</td><td id="excel-target-formula"></td></tr>
+            <tr><th>3</th><td>PC-002</td><td>Inactivo</td><td id="excel-cell-ok">Pendiente</td><td id="excel-target-formula2"></td></tr>
+        </table>
+    </div>
+
+    <div class="chat-widget">
+        <button class="chat-btn" onclick="toggleChat()"><img src="img/Logo.png" alt="IA"></button>
+        <div class="chat-box" id="box-chat">
+            <div class="chat-header">
+                <img src="img/Logo.png" alt="Avatar">
+                <div>
+                    <div style="font-weight: bold; font-size: 0.95rem;">IngenierI.A.</div>
+                    <div style="font-size: 0.7rem; color: var(--neon-blue);">Sistema Predictivo Conectado</div>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-msgs">
+                <div class="msg ia">Entorno de celdas corporativas mapeado. He detectado un quiebre de sintaxis funcional en la fila 2. ¿Desea ejecutar una acción analítica?</div>
+            </div>
+            <div class="quick-actions">
+                <button class="action-btn" onclick="enviarAccion('[Introduce una fórmula con error de sintaxis]', 'error')">Corregir Error #N/A</button>
+                <button class="action-btn" onclick="enviarAccion('Detecta el flujo operativo y sugiéreme una fórmula predictiva estructural.', 'formula')">Sugerir Fórmula Avanzada</button>
+                <button class="action-btn" onclick="enviarAccion('Resuelve todo el libro de cálculo e inventa las fórmulas por mí.', 'reemplazo')">Automatización Absoluta</button>
+            </div>
+            <div class="chat-footer">
+                <input type="text" id="chat-input" placeholder="Escriba de forma formal...">
+                <button onclick="procesarInput()">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleChat() {
+            const box = document.getElementById('box-chat');
+            box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function appendMessage(text, sender) {
+            const container = document.getElementById('chat-msgs');
+            const m = document.createElement('div');
+            m.className = `msg ${sender}`;
+            m.innerText = text;
+            container.appendChild(m);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function enviarAccion(userText, tipo) {
+            appendMessage(userText, 'user');
+            setTimeout(() => {
+                if(tipo === 'error') {
+                    appendMessage("Se ha detectado un error de ejecución básico en su fórmula. Sugiero la corrección inmediata de los parámetros internos de la función para restablecer el cálculo exacto. ¿Desea que aplique la celda corregida en su libro de trabajo?", 'ia');
+                    
+                    // Agregar botón interactivo para simular corrección real
+                    const container = document.getElementById('chat-msgs');
+                    const btn = document.createElement('button');
+                    btn.className = "inline-btn";
+                    btn.innerText = "Aplicar Celda Corregida";
+                    btn.onclick = () => {
+                        const cell = document.getElementById('excel-cell-err');
+                        cell.innerText = "Revisión T2";
+                        cell.className = "";
+                        cell.style.backgroundColor = "#e6ffe6";
+                        cell.style.color = "#107c41";
+                        btn.disabled = true;
+                        btn.innerText = "✓ Aplicado de forma exacta";
+                    };
+                    container.appendChild(btn);
+                    container.scrollTop = container.scrollHeight;
+                } else if(tipo === 'formula') {
+                    appendMessage("Detección predictiva de flujo operativo ejecutada con éxito. Para automatizar el cruce matricial exacto de responsabilidades de infraestructura, sugiero la inserción de una función indexada avanzada.", 'ia');
+                    
+                    const container = document.getElementById('chat-msgs');
+                    const btn = document.createElement('button');
+                    btn.className = "inline-btn";
+                    btn.innerText = "Insertar =INDICE(Inventario!B:B;...)";
+                    btn.onclick = () => {
+                        document.getElementById('fx-text').innerText = "=INDICE(Inventario!B:B; COINCIDIR(A2; Inventario!A:A; 0))";
+                        document.getElementById('excel-target-formula').innerText = "Admin_Sist";
+                        document.getElementById('excel-target-formula2').innerText = "Mesa_Soporte";
+                        btn.disabled = true;
+                        btn.innerText = "✓ Sintaxis nativa inyectada";
+                    };
+                    container.appendChild(btn);
+                    container.scrollTop = container.scrollHeight;
+                } else if(tipo === 'reemplazo') {
+                    appendMessage("Mi función es automatizar tus tareas secundarias, pero no soy tu reemplazo, tienes que entender lo que haces y aplicarlo. Me lo agradecerás después.", 'ia');
+                }
+            }, 800);
+        }
+
+        function procesarInput() {
+            const input = document.getElementById('chat-input');
+            const val = input.value.trim();
+            if(!val) return;
+            appendMessage(val, 'user');
+            input.value = '';
+            
+            setTimeout(() => {
+                const textLower = val.toLowerCase();
+                if(textLower.includes('todo') || textLower.includes('completo') || textLower.includes('reemplazar') || textLower.includes('haz mi trabajo')) {
+                    appendMessage("Mi función es automatizar tus tareas secundarias, pero no soy tu reemplazo, tienes que entender lo que haces y aplicarlo. Me lo agradecerás después.", 'ia');
+                } else if (textLower.includes('hackear') || textLower.includes('clima') || textLower.includes('juego') || textLower.includes('crea un software')) {
+                    appendMessage("Le ofrezco una disculpa explícita. La complejidad técnica o la naturaleza de la solicitud supera mis capacidades analíticas actuales y mi restricción absoluta técnica. Recomiendo derivar esta actividad a cualquier colega como claude, gpt, etc.", 'ia');
+                } else {
+                    appendMessage("Solicitud entendida. Sin embargo aun soy un prototipo en desarrollo así que no puedo ejecutar esta orden", 'ia');
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>
